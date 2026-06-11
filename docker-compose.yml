@@ -1,0 +1,79 @@
+# Ledger — local stack: Postgres + RabbitMQ + API + Angular admin UI.
+# Requires LEDGER_API_KEY (compose fails fast if unset):  cp .env.example .env  &&  docker compose up --build
+services:
+  postgres:
+    image: postgres:16
+    container_name: ledger-postgres
+    environment:
+      POSTGRES_USER: ledger
+      POSTGRES_PASSWORD: ledger
+      POSTGRES_DB: ledger
+    ports:
+      - "5433:5432"   # host 5433 -> container 5432 (avoids a native Postgres on host 5432)
+    volumes:
+      - ledger-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ledger -d ledger"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: ledger-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ledger
+      RABBITMQ_DEFAULT_PASS: ledger
+    ports:
+      - "5672:5672"     # AMQP
+      - "15672:15672"   # management UI -> http://localhost:15672 (ledger/ledger)
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: src/Ledger.Api/Dockerfile
+    container_name: ledger-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development   # migrates the schema and seeds the Treasury on startup
+      ASPNETCORE_HTTP_PORTS: 8080
+      ConnectionStrings__Ledger: "Host=postgres;Port=5432;Database=ledger;Username=ledger;Password=ledger"
+      RabbitMq__Host: rabbitmq
+      RabbitMq__Port: "5672"
+      RabbitMq__Username: ledger
+      RabbitMq__Password: ledger
+      Ledger__ApiKey: ${LEDGER_API_KEY:?set LEDGER_API_KEY in .env}   # fail fast if the key is missing
+      Simulator__Enabled: "true"            # self-populating demo: generates activity once it is up
+    ports:
+      - "8080:8080"   # API at http://localhost:8080 (/health, /openapi/v1.json)
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s   # allow migration + Treasury seeding on first boot
+
+  web:
+    build:
+      context: ./web
+    container_name: ledger-web
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      LEDGER_API_KEY: ${LEDGER_API_KEY:?set LEDGER_API_KEY in .env}   # injected into the proxied X-Api-Key header
+      NGINX_ENVSUBST_FILTER: "^LEDGER_API_KEY$$"  # only substitute this var (leave nginx $vars intact)
+    ports:
+      - "4200:80"   # admin UI at http://localhost:4200 (nginx serves the SPA and proxies /api -> api)
+
+volumes:
+  ledger-pgdata:

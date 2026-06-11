@@ -1,0 +1,16 @@
+<mat-toolbar color="primary">
+  <span class="brand">Ledger</span>
+  <nav>
+    <a mat-button routerLink="/accounts" routerLinkActive="active">Accounts</a>
+    <a mat-button routerLink="/transfer" routerLinkActive="active">Transfer</a>
+  </nav>
+  <span class="spacer"></span>
+  <button mat-stroked-button (click)="reconcile()">
+    <mat-icon>balance</mat-icon>
+    Reconcile
+  </button>
+</mat-toolbar>
+
+<main class="container">
+  <router-outlet />
+</main>

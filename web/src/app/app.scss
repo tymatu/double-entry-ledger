@@ -1,0 +1,11 @@
+.spacer { flex: 1 1 auto; }
+
+.brand { font-weight: 600; margin-right: 24px; }
+
+mat-toolbar nav a.active { text-decoration: underline; }
+
+.container {
+  padding: 24px;
+  max-width: 1000px;
+  margin: 0 auto;
+}

@@ -1,0 +1,36 @@
+# --- .NET ---
+bin/
+obj/
+*.user
+[Bb]uild/
+artifacts/
+.vs/
+*.swp
+TestResults/
+
+# --- Angular / Node ---
+node_modules/
+dist/
+.angular/
+npm-debug.log*
+
+# --- Secrets / local config ---
+.env
+.env.*
+!.env.example
+*.local
+
+# --- Docker volume dumps / local data ---
+*.dump
+*.sql.gz
+pgdata/
+
+# --- OS / IDE ---
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# --- AI assistant local config ---
+.claude/
+CLAUDE.md

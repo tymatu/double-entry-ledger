@@ -1,0 +1,12 @@
+# Keep the build context small and the image clean.
+**/bin/
+**/obj/
+**/.vs/
+**/.vscode/
+.git/
+.gitignore
+tests/
+web/
+**/*.user
+README.md
+docs/
