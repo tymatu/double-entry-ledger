@@ -1,12 +1,16 @@
 # Normalize line endings: stored as LF in the repo, checked out native on each OS.
 * text=auto
 
-# Scripts that must stay LF even on Windows checkouts.
+# Scripts with platform-specific expectations.
 *.sh text eol=lf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
 
-# Binary assets — never normalize.
+# Binary assets - never normalize.
 *.png binary
 *.jpg binary
+*.jpeg binary
+*.gif binary
 *.ico binary
 *.woff binary
 *.woff2 binary

@@ -1,5 +1,7 @@
 # Ledger
 
+[![CI](https://github.com/tymatu/double-entry-ledger/actions/workflows/ci.yml/badge.svg)](https://github.com/tymatu/double-entry-ledger/actions/workflows/ci.yml)
+
 A double-entry ledger — the bookkeeping core found inside payment systems (Stripe, Wise) and
 banks. Money moves between accounts as journal entries that sum to zero per transaction; an
 account balance is the sum of its entries from posted transactions (an append-only journal).
@@ -9,6 +11,8 @@ asynchronous processing through a message queue, and serious testing.
 
 > Architecture & design: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 > Development plan (in Russian): [docs/SOFTWARE_DEVELOPMENT_PLAN.md](docs/SOFTWARE_DEVELOPMENT_PLAN.md).
+> Demo script: [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md).
+> Resume notes: [docs/RESUME_NOTES.md](docs/RESUME_NOTES.md).
 > Status: **complete** — all milestones (M0–M7) delivered + two code-review rounds. 66 backend
 > tests green (domain + integration on Testcontainers + E2E) + 7 frontend unit tests, Angular
 > admin UI, full Docker stack, CI.
